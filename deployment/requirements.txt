@@ -1,0 +1,6 @@
+# Daftar library Python untuk menjalankan UI lokal
+# Contoh:
+# streamlit
+# gradio
+# ollama
+# requests

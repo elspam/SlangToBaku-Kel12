@@ -1,0 +1,2 @@
+# Grafik kurva training loss & log konfigurasi hyperparameter
+# Simpan plot loss (.png) dan file konfigurasi/log training (.json/.csv/.txt) di folder ini.

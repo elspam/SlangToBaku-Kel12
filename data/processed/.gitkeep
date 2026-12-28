@@ -1,0 +1,2 @@
+# Dataset bersih siap latih (train.jsonl, val.jsonl, test.jsonl)
+# Hasil preprocessing dari notebooks/01_data_preparation.ipynb akan disimpan di sini.

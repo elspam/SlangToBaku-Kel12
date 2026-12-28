@@ -1,0 +1,29 @@
+# Mencegah file bobot model berukuran GB ikut ter-push ke GitHub
+
+# Bobot model & checkpoint berukuran besar
+*.gguf
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.h5
+models/
+outputs/
+checkpoints/
+wandb/
+
+# Dataset mentah (opsional, jika berukuran besar atau berlisensi khusus)
+data/raw/*
+!data/raw/.gitkeep
+
+# Environment & cache Python / Jupyter
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.env
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db

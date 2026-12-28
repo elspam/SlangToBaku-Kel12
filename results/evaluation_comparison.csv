@@ -1,0 +1,3 @@
+# Tabel perbandingan output kalimat sebelum & sesudah fine-tuning
+id,input_slang,reference_baku,base_model_output,finetuned_model_output,catatan
+1,"gw ga bisa dtg soalnya lg sibuk bgt","Saya tidak bisa datang karena sedang sangat sibuk.","(isi output base model)","(isi output fine-tuned model)","Contoh baris placeholder"
