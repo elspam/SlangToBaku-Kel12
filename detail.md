@@ -40,12 +40,12 @@ Setiap file di repositori ini memiliki peran dan penanggung jawab masing-masing.
 
 **Checklist Tugas:**
 
-- [ ] Buka Google Colab dan unduh `haryoaw/stif-indonesia` menggunakan library `datasets`.
-- [ ] Lakukan analisis data singkat (EDA): catat jumlah data per _split_, distribusi panjang kalimat, dan temuan _noise_ (misalnya duplikat, spasi berlebih sebelum tanda baca, atau _placeholder_ khusus).
-- [ ] Bersihkan teks informal dan formal tanpa merusak makna kalimat.
-- [ ] Konversi seluruh data ke format _instruction tuning_ (JSONL) dengan instruksi/system prompt yang seragam (contoh: _"Ubah kalimat bahasa gaul berikut menjadi bahasa Indonesia yang baku dan formal."_).
-- [ ] Simpan hasil akhir ke `data/processed/train.jsonl`, `val.jsonl`, dan `test.jsonl`.
-- [ ] Rapikan notebook di `notebooks/01_data_preparation.ipynb` lalu _push_ ke GitHub, dan serahkan catatan hasil EDA ke Technical Writer.
+- [x] Buka Google Colab dan unduh `haryoaw/stif-indonesia` menggunakan library `datasets`.
+- [x] Lakukan analisis data singkat (EDA): catat jumlah data per _split_, distribusi panjang kalimat, dan temuan _noise_ (misalnya duplikat, spasi berlebih sebelum tanda baca, atau _placeholder_ khusus).
+- [x] Bersihkan teks informal dan formal tanpa merusak makna kalimat.
+- [x] Konversi seluruh data ke format _instruction tuning_ (JSONL) dengan instruksi/system prompt yang seragam (contoh: _"Ubah kalimat bahasa gaul berikut menjadi bahasa Indonesia yang baku dan formal."_).
+- [x] Simpan hasil akhir ke `data/processed/train.jsonl`, `val.jsonl`, dan `test.jsonl`.
+- [x] Rapikan notebook di `notebooks/01_data_preparation.ipynb` lalu _push_ ke GitHub, dan serahkan catatan hasil EDA ke Technical Writer.
 
 ---
 
