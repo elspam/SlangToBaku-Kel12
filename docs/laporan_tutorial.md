@@ -119,19 +119,56 @@ Adapter LoRA hasil pelatihan final digabungkan (_merge_) kembali dengan _base mo
 - **Nama File GGUF:** `Qwen2.5-1.5B-Instruct.Q4_K_M.gguf`
 
 ## 5. Evaluasi (Before vs After)
+Evaluasi dilakukan terhadap seluruh **359 sampel data uji** (`data/processed/test.jsonl`) yang tidak pernah digunakan selama proses _training_. Pengujian membandingkan performa **Base Model (`qwen2.5:1.5b`)** dan **Fine-Tuned Model (`slang-to-baku`, GGUF `Q4_K_M`)** menggunakan _engine_ Ollama, _system prompt_, dan parameter dekoding yang identik (`temperature=0.1`, `top_p=0.9`, `num_predict=128`). Proses _benchmarking_ dijalankan di Google Colab (GPU T4) melalui `notebooks/03_evaluation.ipynb`, dan hasil lengkapnya tersimpan di `results/evaluation_comparison.csv`.
 
-<!-- Ringkasan hasil perbandingan base model vs fine-tuned model -->
+### 5.1 Evaluasi Kuantitatif
+
+Seluruh 359 kalimat berhasil diproses tanpa error (`Base: 0 | Fine-Tuned: 0`). Ringkasan skor metrik otomatis terhadap _ground truth_ ditunjukkan pada tabel berikut:
+
+| Model                          |      BLEU |      chrF |   ROUGE-L | Avg Latency GPU (s) |
+| :----------------------------- | --------: | --------: | --------: | ------------------: |
+| Qwen 2.5 1.5B (Base)           |     10.28 |     40.42 |     37.31 |               0.292 |
+| **slang-to-baku (Fine-Tuned)** | **43.99** | **70.68** | **72.52** |           **0.301** |
+
+**Temuan Utama:**
+
+- **Peningkatan kualitas yang signifikan:** Skor **BLEU** meningkat lebih dari **4× lipat** (+33,71 poin), diikuti kenaikan **chrF** (+30,26 poin) dan **ROUGE-L** (+35,21 poin). Ini membuktikan _fine-tuning_ QLoRA berhasil mengadaptasi model 1.5B agar jauh lebih patuh pada gaya bahasa baku Indonesia.
+- **Efisiensi terjaga:** Rata-rata latensi pada GPU T4 praktis identik (`0,292s` vs `0,301s`), menunjukkan proses _fine-tuning_ tidak menambah beban komputasi inferensi.
+
+### 5.2 Evaluasi Kualitatif
+
+Berikut 5 contoh perbandingan langsung antara output _base model_ dan _fine-tuned model_ dari `results/evaluation_comparison.csv`:
+
+| No  | Input Slang                                         | Ground Truth (Baku)                                  | Output Base Model                                   | Output Fine-Tuned (`slang-to-baku`)                  |
+| :-: | :-------------------------------------------------- | :--------------------------------------------------- | :-------------------------------------------------- | :--------------------------------------------------- |
+|  1  | `belum ada konfirmasi lagi kah min?`                | Belum ada konfirmasi lagikah, admin?                 | Tidak ada konfirmasi lagi, kan?                     | Apakah belum ada konfirmasi lagi admin?              |
+|  2  | `matiin notif yg itu. kmrn jg sampah bgt notif ...` | Matikan notifikasi yang itu. kemarin juga sampah...  | Maaf, saya tidak bisa mengubah kalimat tersebut...  | Matikan notifikasi yang itu, kemarin juga sangat...  |
+|  3  | `kak, untuk keluhan telkomsel silahkan konfirma...` | Kak, untuk keluhan telkomsel, silahkan konfirmasi... | Kak, untuk keluhan Telkomsel, silakan konfirmasi... | Kak, untuk keluhan telkomsel, silahkan konfirmasi... |
+|  4  | `another attempted fraud. potensi penipuan atas...` | Percobaan penipuan lainnya. potensi penipuan atas... | Anda mencoba melakukan penipuan dengan meminta...   | Antrian penipuan yang dilakukan oleh pengemudi...    |
+|  5  | `tolong dong udah 3 3 x kayagini. kenapa ya?`       | Tolong! sudah seperti ini, kenapa?                   | kenapa kamu belum 3 3 x kayak gini?                 | Tolong, sudah dua kali kembali ini. kenapa?          |
+
+### 5.3 Error Analysis & Batasan
+
+Berdasarkan tabel perbandingan di atas, terdapat empat faktor utama yang menjelaskan sisa kesalahan dan batas skor metrik:
+
+1. **Limitasi metrik berbasis pencocokan kata (_one-to-many_):** Pada contoh #1, hasil model (_"Apakah belum ada konfirmasi lagi admin?"_) sudah baku dan mempertahankan makna asli, namun tetap terkena penalti BLEU karena pilihan katanya berbeda dari _ground truth_.
+2. **Penolakan (_over-refusal_) pada _base model_ teratasi:** Pada contoh #2, _base model_ menolak menerjemahkan kalimat yang mengandung kata bernada negatif (_"sampah"_), sedangkan model _fine-tuned_ berhasil memprosesnya.
+3. **Noise pada _ground truth_ dataset:** Beberapa referensi di dataset masih mengandung ketidakkonsistenan ejaan atau kapitalisasi (misalnya penggunaan _"silahkan"_ alih-alih _"silakan"_ pada contoh #3, atau huruf kecil setelah tanda titik).
+4. **Keterbatasan kapasitas model 1.5B (4-bit) pada _code-switching_ dan angka:** Pada kalimat campuran Inggris–Indonesia (contoh #4, _"another attempted fraud"_) dan pengulangan angka tidak standar (contoh #5, _"3 3 x"_), model masih rentan mengalami pergeseran makna (_"Antrian penipuan..."_ dan _"dua kali"_).
 
 ## 6. Deployment Lokal (Ollama & Streamlit)
+
 <!-- Cara menjalankan Modelfile dan app.py secara lokal -->
-Pada tahap ini, model fine-tuned berformat GGUF (`Q4_K_M`, ukuran ~986 MB) dijalankan secara 100% lokal tanpa ketergantungan API eksternal menggunakan **Ollama** sebagai *inference server* dan **Streamlit** sebagai antarmuka web.
+
+Pada tahap ini, model fine-tuned berformat GGUF (`Q4_K_M`, ukuran ~986 MB) dijalankan secara 100% lokal tanpa ketergantungan API eksternal menggunakan **Ollama** sebagai _inference server_ dan **Streamlit** sebagai antarmuka web.
 
 ### 6.1 Konfigurasi Model di Ollama
+
 1. Unduh model GGUF hasil kuantisasi dari Hugging Face:
    ```bash
    ollama pull hf.co/Nastraa/qwen2.5-1.5b-slang-baku-gguf:Q4_K_M
    ```
-2. Daftarkan model lokal bernama `slang-to-baku` menggunakan `deployment/Modelfile` yang menyematkan *system prompt* dan parameter `temperature 0.1` identik dengan konfigurasi *fine-tuning*:
+2. Daftarkan model lokal bernama `slang-to-baku` menggunakan `deployment/Modelfile` yang menyematkan _system prompt_ dan parameter `temperature 0.1` identik dengan konfigurasi _fine-tuning_:
    ```bash
    cd deployment
    ollama create slang-to-baku -f Modelfile
@@ -140,9 +177,10 @@ Pada tahap ini, model fine-tuned berformat GGUF (`Q4_K_M`, ukuran ~986 MB) dijal
    ```bash
    ollama run slang-to-baku "blm dibales jg sm adminnya, pdhl udh dr kmrn chat"
    ```
-   Output: *"Belum dibalas juga dengan adminnya, padahal sudah dari kemarin chat."*
+   Output: _"Belum dibalas juga dengan adminnya, padahal sudah dari kemarin chat."_
 
 ### 6.2 Menjalankan Antarmuka Web (Streamlit)
+
 1. Pasang dependensi Python (`streamlit` dan `requests`):
    ```bash
    pip install -r requirements.txt
