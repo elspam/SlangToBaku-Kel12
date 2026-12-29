@@ -119,6 +119,7 @@ Adapter LoRA hasil pelatihan final digabungkan (_merge_) kembali dengan _base mo
 - **Nama File GGUF:** `Qwen2.5-1.5B-Instruct.Q4_K_M.gguf`
 
 ## 5. Evaluasi (Before vs After)
+
 Evaluasi dilakukan terhadap seluruh **359 sampel data uji** (`data/processed/test.jsonl`) yang tidak pernah digunakan selama proses _training_. Pengujian membandingkan performa **Base Model (`qwen2.5:1.5b`)** dan **Fine-Tuned Model (`slang-to-baku`, GGUF `Q4_K_M`)** menggunakan _engine_ Ollama, _system prompt_, dan parameter dekoding yang identik (`temperature=0.1`, `top_p=0.9`, `num_predict=128`). Proses _benchmarking_ dijalankan di Google Colab (GPU T4) melalui `notebooks/03_evaluation.ipynb`, dan hasil lengkapnya tersimpan di `results/evaluation_comparison.csv`.
 
 ### 5.1 Evaluasi Kuantitatif
@@ -192,3 +193,15 @@ Pada tahap ini, model fine-tuned berformat GGUF (`Q4_K_M`, ukuran ~986 MB) dijal
 3. Akses antarmuka melalui `http://localhost:8501`. Aplikasi berkomunikasi langsung dengan endpoint lokal Ollama (`http://localhost:11434/api/chat`) dengan rata-rata waktu inferensi lokal sekitar **~3 detik** pada CPU laptop standar (RAM 8 GB).
 
 ![Tampilan Web UI Streamlit Slang-to-Baku](assets/ui_demo.png)
+
+## 7. Kesimpulan & Pengembangan Selanjutnya
+
+### 7.1 Kesimpulan
+
+Proyek **Slang-to-Baku Local LLM** berhasil mengimplementasikan alur _end-to-end_ mulai dari pembersihan dataset (`stif-indonesia`), _fine-tuning_ QLoRA pada **Qwen 2.5 1.5B**, kuantisasi ke format GGUF (`Q4_K_M`, ~986 MB), hingga _deployment_ 100% lokal menggunakan **Ollama** dan **Streamlit**. Evaluasi pada seluruh 359 data uji menunjukkan peningkatan performa yang signifikan dibanding _base model_ (**BLEU 10.28 → 43.99**, **chrF 40.42 → 70.68**, **ROUGE-L 37.31 → 72.52**) dengan latensi inferensi yang tetap ringan (~0,3 detik di GPU T4 dan ~3 detik di CPU laptop RAM 8 GB).
+
+### 7.2 Pengembangan Selanjutnya (Future Work)
+
+1. **Pembersihan & Augmentasi Dataset:** Merapikan inkonsistensi ejaan pada _ground truth_ (seperti kapitalisasi setelah tanda titik dan kata tidak baku `silahkan` → `silakan`) serta menambah variasi kalimat _code-switching_ (Inggris–Indonesia) dan penulisan angka.
+2. **Eksperimen Skala Model & Kuantisasi:** Menguji model yang sedikit lebih besar (seperti **Qwen 2.5 3B**) atau presisi kuantisasi lebih tinggi (`Q5_K_M` / `Q8_0`) untuk mengurangi pergeseran makna pada kalimat kompleks.
+3. **Metrik Evaluasi Semantik:** Menambahkan metrik berbasis makna seperti **BERTScore** atau **LLM-as-a-Judge** di samping BLEU/chrF/ROUGE-L agar terjemahan baku yang benar secara makna namun berbeda pilihan kata tidak terkena penalti.
