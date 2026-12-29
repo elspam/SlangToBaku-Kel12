@@ -51,20 +51,18 @@ Setiap file di repositori ini memiliki peran dan penanggung jawab masing-masing.
 
 ### 2. ML / Fine-Tuning Engineer
 
-- **Nama Anggota:** `[Isi Nama]` | **NIM:** `[Isi NIM]`
+- **Nama Anggota:** Luhung Setyo Pambudi | **NIM:** `[Isi NIM]`
 - **Fokus:** Melatih model dengan QLoRA hingga _loss_ menurun logis dan mengekspor model agar bisa dijalankan secara lokal.
 
 **Checklist Tugas:**
 
-- [ ] Tentukan _base model_ yang efisien untuk GPU gratis Colab (rekomendasi: `Qwen 2.5 1.5B/3B`, `Llama 3.2 1B/3B`, atau `Gemma 2 2B`).
-- [ ] Bangun pipeline fine-tuning QLoRA di `notebooks/02_finetuning_qlora.ipynb` (menggunakan Unsloth, Hugging Face TRL, atau LLaMA-Factory) dengan input dari `data/processed/`.
-- [ ] Dokumentasikan pemilihan _hyperparameter_ (LoRA `r`, `lora_alpha`, `target_modules`, `learning_rate`, `batch_size`, `epochs`).
-- [ ] Pantau proses training, pastikan _training loss_ dan _validation loss_ menurun wajar (tidak _overfitting_ parah).
-- [ ] Simpan grafik kurva _loss_ dan log training ke `results/training_logs/`.
-- [ ] Lakukan kuantisasi/ekspor model ke format `.gguf` (misal `Q4_K_M`) dan unggah ke **Hugging Face Hub** (jangan di-push ke GitHub).
-- [ ] Bagikan link file `.gguf` ke Deployment Specialist dan QA Engineer.
-
----
+- [x] Tentukan _base model_ yang efisien untuk GPU gratis Colab (`Qwen 2.5 1.5B Instruct` via Unsloth 4-bit).
+- [x] Bangun pipeline fine-tuning QLoRA di `notebooks/02_finetuning_qlora.ipynb` (menggunakan Unsloth & Hugging Face TRL `SFTTrainer`) dengan input dari `data/processed/`.
+- [x] Dokumentasikan pemilihan _hyperparameter_ (LoRA `r`, `lora_alpha`, `target_modules`, `learning_rate`, `batch_size`, `epochs`).
+- [x] Pantau proses training, pastikan _training loss_ dan _validation loss_ menurun wajar (melalui 3 iterasi hingga titik optimal 2 epoch tanpa _overfitting_).
+- [x] Simpan grafik kurva _loss_ dan log training ke `results/training_logs/` (`loss_curve.png` dan `training_config.json`).
+- [x] Lakukan kuantisasi/ekspor model ke format `.gguf` (`Q4_K_M`, 986 MB) dan unggah ke **Hugging Face Hub**: [`Nastraa/qwen2.5-1.5b-slang-baku-gguf`](https://huggingface.co/Nastraa/qwen2.5-1.5b-slang-baku-gguf).
+- [x] Bagikan link file `.gguf` beserta _system prompt_ resmi ke Deployment Specialist dan QA Engineer.
 
 ### 3. Deployment & Integration Specialist
 
