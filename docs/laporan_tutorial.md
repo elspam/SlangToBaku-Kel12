@@ -124,17 +124,18 @@ Evaluasi dilakukan terhadap seluruh **359 sampel data uji** (`data/processed/tes
 
 ### 5.1 Evaluasi Kuantitatif
 
-Seluruh 359 kalimat berhasil diproses tanpa error (`Base: 0 | Fine-Tuned: 0`). Ringkasan skor metrik otomatis terhadap _ground truth_ ditunjukkan pada tabel berikut:
+Seluruh 359 kalimat berhasil diproses tanpa error (`Base: 0 | Fine-Tuned: 0`). Ringkasan skor empat metrik evaluasi otomatis (`BLEU`, `chrF`, `ROUGE-L`, dan `BERTScore` F1 untuk `lang="id"`) terhadap _ground truth_ ditunjukkan pada tabel berikut:
 
-| Model                          |      BLEU |      chrF |   ROUGE-L | Avg Latency GPU (s) |
-| :----------------------------- | --------: | --------: | --------: | ------------------: |
-| Qwen 2.5 1.5B (Base)           |     10.28 |     40.42 |     37.31 |               0.292 |
-| **slang-to-baku (Fine-Tuned)** | **43.99** | **70.68** | **72.52** |           **0.301** |
+| Model                          |      BLEU |      chrF |   ROUGE-L | BERTScore | Avg Latency GPU (s) |
+| :----------------------------- | --------: | --------: | --------: | --------: | ------------------: |
+| Qwen 2.5 1.5B (Base)           |     10.28 |     40.42 |     37.31 |     75.50 |               0.292 |
+| **slang-to-baku (Fine-Tuned)** | **43.99** | **70.68** | **72.52** | **88.95** |           **0.301** |
 
 **Temuan Utama:**
 
-- **Peningkatan kualitas yang signifikan:** Skor **BLEU** meningkat lebih dari **4× lipat** (+33,71 poin), diikuti kenaikan **chrF** (+30,26 poin) dan **ROUGE-L** (+35,21 poin). Ini membuktikan _fine-tuning_ QLoRA berhasil mengadaptasi model 1.5B agar jauh lebih patuh pada gaya bahasa baku Indonesia.
-- **Efisiensi terjaga:** Rata-rata latensi pada GPU T4 praktis identik (`0,292s` vs `0,301s`), menunjukkan proses _fine-tuning_ tidak menambah beban komputasi inferensi.
+- **Peningkatan kualitas yang signifikan:** Skor **BLEU** naik lebih dari **4× lipat** (+33,71 poin), diikuti kenaikan **chrF** (+30,26 poin), **ROUGE-L** (+35,21 poin), dan **BERTScore** (+13,45 poin). Ini menunjukkan _fine-tuning_ QLoRA berhasil mengadaptasi model 1.5B agar jauh lebih patuh pada gaya bahasa baku Indonesia.
+- **Kesesuaian makna tetap tinggi:** Skor **BERTScore** yang mencapai **88,95** menandakan bahwa secara semantik output model sangat dekat dengan _ground truth_, meskipun skor BLEU lebih moderat akibat variasi diksi yang sah (_one-to-many_).
+- **Efisiensi terjaga:** Rata-rata latensi pada GPU T4 hampir identik (`0,292s` vs `0,301s`), menunjukkan proses _fine-tuning_ tidak menambah beban komputasi inferensi.
 
 ### 5.2 Evaluasi Kualitatif
 
@@ -198,10 +199,10 @@ Pada tahap ini, model fine-tuned berformat GGUF (`Q4_K_M`, ukuran ~986 MB) dijal
 
 ### 7.1 Kesimpulan
 
-Proyek **Slang-to-Baku Local LLM** berhasil mengimplementasikan alur _end-to-end_ mulai dari pembersihan dataset (`stif-indonesia`), _fine-tuning_ QLoRA pada **Qwen 2.5 1.5B**, kuantisasi ke format GGUF (`Q4_K_M`, ~986 MB), hingga _deployment_ 100% lokal menggunakan **Ollama** dan **Streamlit**. Evaluasi pada seluruh 359 data uji menunjukkan peningkatan performa yang signifikan dibanding _base model_ (**BLEU 10.28 → 43.99**, **chrF 40.42 → 70.68**, **ROUGE-L 37.31 → 72.52**) dengan latensi inferensi yang tetap ringan (~0,3 detik di GPU T4 dan ~3 detik di CPU laptop RAM 8 GB).
+Proyek **Slang-to-Baku Local LLM** berhasil mengimplementasikan alur _end-to-end_ mulai dari pembersihan dataset (`stif-indonesia`), _fine-tuning_ QLoRA pada **Qwen 2.5 1.5B**, kuantisasi ke format GGUF (`Q4_K_M`, ~986 MB), hingga _deployment_ penuh secara lokal menggunakan **Ollama** dan **Streamlit**. Evaluasi pada seluruh 359 data uji menunjukkan peningkatan performa yang konsisten dibanding _base model_ (**BLEU 10.28 → 43.99**, **chrF 40.42 → 70.68**, **ROUGE-L 37.31 → 72.52**, **BERTScore 75.50 → 88.95**) dengan latensi inferensi yang tetap ringan (~0,3 detik di GPU T4 dan ~3 detik di CPU laptop RAM 8 GB).
 
 ### 7.2 Pengembangan Selanjutnya (Future Work)
 
 1. **Pembersihan & Augmentasi Dataset:** Merapikan inkonsistensi ejaan pada _ground truth_ (seperti kapitalisasi setelah tanda titik dan kata tidak baku `silahkan` → `silakan`) serta menambah variasi kalimat _code-switching_ (Inggris–Indonesia) dan penulisan angka.
 2. **Eksperimen Skala Model & Kuantisasi:** Menguji model yang sedikit lebih besar (seperti **Qwen 2.5 3B**) atau presisi kuantisasi lebih tinggi (`Q5_K_M` / `Q8_0`) untuk mengurangi pergeseran makna pada kalimat kompleks.
-3. **Metrik Evaluasi Semantik:** Menambahkan metrik berbasis makna seperti **BERTScore** atau **LLM-as-a-Judge** di samping BLEU/chrF/ROUGE-L agar terjemahan baku yang benar secara makna namun berbeda pilihan kata tidak terkena penalti.
+3. **Evaluasi Kualitatif Skala Besar:** Melengkapi evaluasi otomatis dengan **LLM-as-a-Judge** atau penilaian manusia (_human evaluation_) guna mengukur aspek keluwesan dan kepatuhan PUEBI/KBBI yang belum sepenuhnya tertangkap oleh metrik otomatis.
