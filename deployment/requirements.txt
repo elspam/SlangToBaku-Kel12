@@ -4,3 +4,5 @@
 # gradio
 # ollama
 # requests
+streamlit
+requests

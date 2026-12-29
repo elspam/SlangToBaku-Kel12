@@ -122,6 +122,35 @@ Adapter LoRA hasil pelatihan final digabungkan (_merge_) kembali dengan _base mo
 
 <!-- Ringkasan hasil perbandingan base model vs fine-tuned model -->
 
-## 6. Deployment Lokal (Ollama & Web UI)
-
+## 6. Deployment Lokal (Ollama & Streamlit)
 <!-- Cara menjalankan Modelfile dan app.py secara lokal -->
+Pada tahap ini, model fine-tuned berformat GGUF (`Q4_K_M`, ukuran ~986 MB) dijalankan secara 100% lokal tanpa ketergantungan API eksternal menggunakan **Ollama** sebagai *inference server* dan **Streamlit** sebagai antarmuka web.
+
+### 6.1 Konfigurasi Model di Ollama
+1. Unduh model GGUF hasil kuantisasi dari Hugging Face:
+   ```bash
+   ollama pull hf.co/Nastraa/qwen2.5-1.5b-slang-baku-gguf:Q4_K_M
+   ```
+2. Daftarkan model lokal bernama `slang-to-baku` menggunakan `deployment/Modelfile` yang menyematkan *system prompt* dan parameter `temperature 0.1` identik dengan konfigurasi *fine-tuning*:
+   ```bash
+   cd deployment
+   ollama create slang-to-baku -f Modelfile
+   ```
+3. Verifikasi inferensi via terminal:
+   ```bash
+   ollama run slang-to-baku "blm dibales jg sm adminnya, pdhl udh dr kmrn chat"
+   ```
+   Output: *"Belum dibalas juga dengan adminnya, padahal sudah dari kemarin chat."*
+
+### 6.2 Menjalankan Antarmuka Web (Streamlit)
+1. Pasang dependensi Python (`streamlit` dan `requests`):
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. Jalankan aplikasi web lokal:
+   ```bash
+   streamlit run app.py
+   ```
+3. Akses antarmuka melalui `http://localhost:8501`. Aplikasi berkomunikasi langsung dengan endpoint lokal Ollama (`http://localhost:11434/api/chat`) dengan rata-rata waktu inferensi lokal sekitar **~3 detik** pada CPU laptop standar (RAM 8 GB).
+
+![Tampilan Web UI Streamlit Slang-to-Baku](assets/ui_demo.png)
