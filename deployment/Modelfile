@@ -1,14 +1,9 @@
-# Konfigurasi Ollama (path GGUF, system prompt, temperature)
+# Konfigurasi Ollama (model GGUF dari Hugging Face, system prompt, temperature)
 # Jalankan: ollama create slang-to-baku -f deployment/Modelfile
 
-# Path ke file model GGUF hasil ekspor dari notebook 02_finetuning_qlora.ipynb
-FROM ./model-slang-to-baku-q4_k_m.gguf
+FROM hf.co/Nastraa/qwen2.5-1.5b-slang-baku-gguf:Q4_K_M
 
-# Parameter inferensi
-PARAMETER temperature 0.2
+PARAMETER temperature 0.1
 PARAMETER top_p 0.9
 
-# System prompt untuk tugas normalisasi bahasa gaul/slang ke bahasa Indonesia baku
-SYSTEM """
-Kamu adalah asisten AI yang bertugas mengubah kalimat bahasa Indonesia non-baku / slang menjadi bahasa Indonesia yang baik dan benar (baku) sesuai PUEBI/EYD tanpa mengubah makna asli kalimat.
-"""
+SYSTEM """Kamu adalah asisten penerjemah bahasa Indonesia. Ubah kalimat bahasa gaul atau tidak baku dari pengguna menjadi bahasa Indonesia yang baku dan formal tanpa mengubah makna aslinya."""
