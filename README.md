@@ -15,15 +15,7 @@ Proyek _fine-tuning_ Large Language Model (LLM) lokal menggunakan **QLoRA** untu
 
 ## Arsitektur
 
-```mermaid
-flowchart LR
-    A["Dataset STIF-Indonesia<br/>(haryoaw/stif-indonesia)"] --> B["01 Data Preparation<br/>Cleaning & Split JSONL"]
-    B --> C["02 QLoRA Fine-Tuning<br/>Qwen 2.5 1.5B (Unsloth)"]
-    C --> D["Ekspor & Upload GGUF<br/>Q4_K_M (~986 MB)"]
-    D --> E["Ollama Inference Server<br/>(slang-to-baku)"]
-    E --> F["Streamlit Web UI<br/>(localhost:8501)"]
-    E --> G["03 Evaluation<br/>359 Data Uji (Base vs Fine-Tuned)"]
-```
+![Arsitektur Sistem Slang-to-Baku Local LLM](docs/assets/architecture_diagram.png)
 
 1. **Data Preparation:** Mengunduh `stif-indonesia`, EDA, pembersihan teks (_noise_, duplikat, spasi tanda baca), dan ekspor JSONL dengan _system prompt_ seragam.
 2. **QLoRA Fine-Tuning:** Melatih adapter LoRA pada `Qwen 2.5 1.5B Instruct` di GPU T4 Google Colab, memantau kurva _training/validation loss_, lalu menyimpan log di `results/training_logs/`.

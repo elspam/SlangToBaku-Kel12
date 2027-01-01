@@ -18,15 +18,7 @@ Proyek ini bertujuan membangun dan mendokumentasikan alur _end-to-end_ **Local L
 
 Alur kerja sistem dari tahap persiapan data hingga inferensi lokal dan evaluasi digambarkan pada diagram berikut:
 
-```mermaid
-flowchart LR
-    A["Dataset STIF-Indonesia<br/>(haryoaw/stif-indonesia)"] --> B["01 Data Preparation<br/>EDA, Cleaning & Split JSONL"]
-    B --> C["02 QLoRA Fine-Tuning<br/>Qwen 2.5 1.5B (Unsloth, Colab T4)"]
-    C --> D["Merge & Kuantisasi GGUF<br/>Q4_K_M (~986 MB) ke HF Hub"]
-    D --> E["Ollama Inference Server<br/>(slang-to-baku, localhost:11434)"]
-    E --> F["Streamlit Web UI<br/>(deployment/app.py, localhost:8501)"]
-    E --> G["03 Evaluation<br/>359 Data Uji (Base vs Fine-Tuned)"]
-```
+![Arsitektur Sistem Slang-to-Baku Local LLM](assets/architecture_diagram.png)
 
 Penjelasan tiap komponen utama:
 
