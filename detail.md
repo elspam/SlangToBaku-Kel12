@@ -35,7 +35,7 @@ Setiap file di repositori ini memiliki peran dan penanggung jawab masing-masing.
 
 ### 1. Data Engineer & Prep Specialist
 
-- **Nama Anggota:** `[Isi Nama]` | **NIM:** `[Isi NIM]`
+- **Nama Anggota:** Nurendra Bagaskara | **NIM:** `103012300108`
 - **Fokus:** Memastikan dataset bersih, bebas duplikat/_noise_, dan siap langsung digunakan dalam proses _training_.
 
 **Checklist Tugas:**
@@ -51,7 +51,7 @@ Setiap file di repositori ini memiliki peran dan penanggung jawab masing-masing.
 
 ### 2. ML / Fine-Tuning Engineer
 
-- **Nama Anggota:** Luhung Setyo Pambudi | **NIM:** `[Isi NIM]`
+- **Nama Anggota:** Luhung Setyo Pambudi | **NIM:** `103012330045`
 - **Fokus:** Melatih model dengan QLoRA hingga _loss_ menurun wajar dan mengekspor model agar dapat dijalankan secara lokal.
 
 **Checklist Tugas:**
@@ -68,7 +68,7 @@ Setiap file di repositori ini memiliki peran dan penanggung jawab masing-masing.
 
 ### 3. Deployment & Integration Specialist
 
-- **Nama Anggota:** `[Isi Nama]` | **NIM:** `[Isi NIM]`
+- **Nama Anggota:** Bimantara Ardi Winata | **NIM:** `103012300282`
 - **Fokus:** Membuat model hasil _fine-tuning_ dapat dijalankan secara lokal dan responsif melalui antarmuka demo.
 
 **Checklist Tugas:**
@@ -84,7 +84,7 @@ Setiap file di repositori ini memiliki peran dan penanggung jawab masing-masing.
 
 ### 4. Technical Writer & QA Engineer
 
-- **Nama Anggota:** `[Isi Nama]` | **NIM:** `[Isi NIM]`
+- **Nama Anggota:** Ajenk Aurellia Kriswantoro Putri | **NIM:** `103012300003`
 - **Fokus:** Membuktikan peningkatan performa _before vs after_ dan menyusun laporan tutorial yang mudah direplikasi.
 
 **Checklist Tugas:**
@@ -93,8 +93,8 @@ Setiap file di repositori ini memiliki peran dan penanggung jawab masing-masing.
 - [x] Buat `notebooks/03_evaluation.ipynb` untuk menguji data yang sama pada **Base Model (`qwen2.5:1.5b`)** dan **Fine-Tuned Model (`slang-to-baku`)** menggunakan metrik `BLEU`, `chrF`, `ROUGE-L`, `BERTScore`, serta latensi inferensi GPU.
 - [x] Simpan hasil perbandingan 359 sampel ke `results/evaluation_comparison.csv` (0 _error_ inferensi; skor meningkat: `BLEU 10.28 → 43.99`, `chrF 40.42 → 70.68`, `ROUGE-L 37.31 → 72.52`, `BERTScore 75.50 → 88.95`).
 - [ ] Susun diagram arsitektur sistem _end-to-end_ dan lengkapi seluruh tangkapan layar pendukung di `docs/assets/`.
-- [ ] Finalisasi laporan tutorial _step-by-step_ di `docs/laporan_tutorial.md` (termasuk bagian **Troubleshooting / Error Handling** untuk kendala yang ditemui tim selama pengerjaan).
-- [ ] Pastikan `README.md` diperbarui dengan tautan model, panduan instalasi final, dan nama seluruh anggota tim.
+- [x] Finalisasi laporan tutorial _step-by-step_ di `docs/laporan_tutorial.md` (termasuk bagian **Troubleshooting / Error Handling** untuk kendala yang ditemui tim selama pengerjaan).
+- [x] Pastikan `README.md` diperbarui dengan tautan model, panduan instalasi final, dan nama seluruh anggota tim.
 
 ---
 

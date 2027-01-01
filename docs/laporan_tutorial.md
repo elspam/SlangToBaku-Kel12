@@ -1,14 +1,42 @@
-<!-- Draf dokumentasi tutorial lengkap (opsional jika laporan di Word/PDF) -->
-
 # Tutorial & Laporan Proyek: Slang-to-Baku Local LLM
 
 ## 1. Pendahuluan
 
-<!-- Jelaskan latar belakang masalah normalisasi teks slang Indonesia ke bahasa baku -->
+### 1.1 Latar Belakang
+
+Komunikasi digital di Indonesia—seperti pesan instan, ulasan pelanggan, dan media sosial—didominasi oleh bahasa tidak baku (_slang_), singkatan ekstrem (`blm`, `pdhl`, `kmrn`, `bgt`), serta variasi ejaan non-standar. Di sisi lain, banyak kebutuhan hilir seperti penyusunan laporan formal, layanan pelanggan (_customer service_), dokumentasi bisnis, maupun prapemrosesan NLP membutuhkan teks dalam bahasa Indonesia yang baku dan formal.
+
+Mengandalkan layanan Large Language Model (LLM) berbasis _cloud_ API untuk tugas normalisasi teks menimbulkan ketergantungan koneksi internet, biaya per token yang terus berjalan, serta kekhawatiran privasi apabila teks yang diproses mengandung data sensitif pengguna. Sebaliknya, menjalankan _base model_ berukuran kecil secara lokal tanpa adaptasi khusus sering menghasilkan keluaran yang kurang konsisten, gagal memahami kosakata gaul lokal, atau memicu penolakan berlebih (_over-refusal_).
+
+### 1.2 Tujuan Proyek
+
+Proyek ini bertujuan membangun dan mendokumentasikan alur _end-to-end_ **Local LLM Fine-Tuning** menggunakan metode **QLoRA** pada model ringan **`Qwen 2.5 1.5B Instruct`** agar mampu menerjemahkan kalimat bahasa gaul/tidak baku Indonesia menjadi bahasa Indonesia baku secara akurat, cepat, dan 100% lokal (offline) menggunakan **Ollama** dan **Streamlit** pada perangkat laptop standar (CPU, RAM 8 GB).
+
+---
 
 ## 2. Arsitektur Sistem
 
-<!-- Masukkan diagram/penjelasan arsitektur dari docs/assets/ -->
+Alur kerja sistem dari tahap persiapan data hingga inferensi lokal dan evaluasi digambarkan pada diagram berikut:
+
+```mermaid
+flowchart LR
+    A["Dataset STIF-Indonesia<br/>(haryoaw/stif-indonesia)"] --> B["01 Data Preparation<br/>EDA, Cleaning & Split JSONL"]
+    B --> C["02 QLoRA Fine-Tuning<br/>Qwen 2.5 1.5B (Unsloth, Colab T4)"]
+    C --> D["Merge & Kuantisasi GGUF<br/>Q4_K_M (~986 MB) ke HF Hub"]
+    D --> E["Ollama Inference Server<br/>(slang-to-baku, localhost:11434)"]
+    E --> F["Streamlit Web UI<br/>(deployment/app.py, localhost:8501)"]
+    E --> G["03 Evaluation<br/>359 Data Uji (Base vs Fine-Tuned)"]
+```
+
+Penjelasan tiap komponen utama:
+
+1. **Data Preparation (`notebooks/01_data_preparation.ipynb`):** Mengunduh dataset `stif-indonesia`, melakukan EDA, substitusi _placeholder_ anonimisasi, normalisasi spasi/tanda baca, penghapusan duplikat & _data leakage_, lalu mengekspor `train.jsonl`, `val.jsonl`, dan `test.jsonl` dengan _system prompt_ seragam.
+2. **QLoRA Fine-Tuning (`notebooks/02_finetuning_qlora.ipynb`):** Memuat `Qwen 2.5 1.5B Instruct` 4-bit melalui Unsloth di GPU T4 Google Colab, melatih adapter LoRA dengan `SFTTrainer` dan `train_on_responses_only`, serta menyimpan grafik _loss_ dan konfigurasi di `results/training_logs/`.
+3. **Ekspor & Distribusi GGUF:** Menggabungkan adapter LoRA dengan bobot _base model_, mengonversi ke format GGUF terkuantisasi `Q4_K_M` (~986 MB), dan mengunggahnya ke Hugging Face Hub (`Nastraa/qwen2.5-1.5b-slang-baku-gguf`).
+4. **Local Inference Server (`deployment/Modelfile`):** Mendaftarkan model GGUF ke Ollama dengan nama `slang-to-baku` menggunakan `SYSTEM` prompt dan parameter dekoding (`temperature 0.1`, `top_p 0.9`) yang identik dengan konfigurasi _training_.
+5. **Web UI & Evaluasi (`deployment/app.py` & `notebooks/03_evaluation.ipynb`):** Antarmuka Streamlit mengirim permintaan ke API lokal Ollama (`http://localhost:11434/api/chat`) untuk demo interaktif, sementara notebook evaluasi membandingkan performa _base model_ vs _fine-tuned model_ pada seluruh 359 data uji.
+
+---
 
 ## 3. Persiapan Dataset
 
@@ -80,13 +108,13 @@ Dataset yang digunakan berasal dari `data/processed/` (STIF-Indonesia) yang terd
 
 | Parameter                     | Nilai                                                                       | Keterangan                                                                 |
 | :---------------------------- | :-------------------------------------------------------------------------- | :------------------------------------------------------------------------- |
-| **Metode Fine-Tuning**        | QLoRA (4-bit)                                                               | Hanya melatih **18.464.768** dari 1.562.179.072 parameter (**1,18%**)      |
+| **Metode Fine-Tuning**        | QLoRA (4-bit)                                                               | Hanya melatih **18.464.768** parameter (~1,18% dari 1,56B parameter penuh; 2,04% pada representasi 4-bit) |
 | **LoRA Rank (`r`)**           | `16`                                                                        | Kapasitas adaptasi cukup untuk tugas normalisasi teks tanpa membebani VRAM |
 | **LoRA Alpha (`lora_alpha`)** | `16`                                                                        | Skala pembaruan bobot seimbang (`alpha/r = 1`)                             |
 | **Target Modules**            | `q_proj`, `k_proj`, `v_proj`, `o_proj`, `gate_proj`, `up_proj`, `down_proj` | Mencakup seluruh proyeksi _attention_ dan MLP                              |
 | **Strategi Loss**             | `train_on_responses_only`                                                   | Perhitungan _loss_ difokuskan 100% pada token jawaban `assistant`          |
 | **Effective Batch Size**      | `16`                                                                        | `per_device_train_batch_size = 4` × `gradient_accumulation_steps = 4`      |
-| **Learning Rate**             | `2e-4`                                                                      | _(Sesuaikan jika berbeda di `training_config.json`)_                       |
+| **Learning Rate**             | `2e-4`                                                                      | Laju belajar standar optimal untuk QLoRA (`linear` scheduler, `warmup_steps = 15`) |
 | **Jumlah Epoch / Steps**      | `2 epoch` (`238 steps`)                                                     | Dihentikan di titik _validation loss_ terendah (_early stopping_)          |
 | **Durasi Training**           | `5,53 menit` (`331,87 detik`)                                               | Total waktu pelatihan model final di Colab T4                              |
 | **Peak VRAM**                 | `6,24 GB / 14,56 GB`                                                        | Aman di bawah batas VRAM GPU gratis Colab                                  |
@@ -160,8 +188,6 @@ Berdasarkan tabel perbandingan di atas, terdapat empat faktor utama yang menjela
 
 ## 6. Deployment Lokal (Ollama & Streamlit)
 
-<!-- Cara menjalankan Modelfile dan app.py secara lokal -->
-
 Pada tahap ini, model fine-tuned berformat GGUF (`Q4_K_M`, ukuran ~986 MB) dijalankan secara 100% lokal tanpa ketergantungan API eksternal menggunakan **Ollama** sebagai _inference server_ dan **Streamlit** sebagai antarmuka web.
 
 ### 6.1 Konfigurasi Model di Ollama
@@ -194,6 +220,19 @@ Pada tahap ini, model fine-tuned berformat GGUF (`Q4_K_M`, ukuran ~986 MB) dijal
 3. Akses antarmuka melalui `http://localhost:8501`. Aplikasi berkomunikasi langsung dengan endpoint lokal Ollama (`http://localhost:11434/api/chat`) dengan rata-rata waktu inferensi lokal sekitar **~3 detik** pada CPU laptop standar (RAM 8 GB).
 
 ![Tampilan Web UI Streamlit Slang-to-Baku](assets/ui_demo.png)
+
+### 6.3 Troubleshooting & Error Handling
+
+Berikut beberapa kendala utama yang ditemui selama pengerjaan proyek beserta solusinya:
+
+| Tahap | Kendala / Error | Penyebab | Solusi |
+| :---- | :-------------- | :------- | :----- |
+| **Data Prep** | Terdeteksi 2 kalimat _overlap_ antara `test.jsonl` dan `train.jsonl` (_data leakage_) | Substitusi _placeholder_ `xxx...xxx` membuat dua kalimat kuis yang berbeda angka/mention menjadi identik | Hapus 2 baris _overlap_ dari `test.jsonl` dan lakukan validasi ulang hingga _overlap_ = 0 |
+| **Fine-Tuning** | _Semantic drift_ & _validation loss_ tinggi pada Percobaan 1 (`0,9260`) | Perhitungan _loss_ mencakup seluruh prompt (_full sequence loss_), sehingga bobot terbagi ke token instruksi | Aktifkan `train_on_responses_only` agar _loss_ 100% difokuskan pada token jawaban `assistant` |
+| **Fine-Tuning** | _Validation loss_ berbalik naik di epoch ke-3 pada Percobaan 2 (`0,5565 → 0,5854`) | Indikasi _overfitting_ ringan pada dataset berukuran ~1.893 baris | Hentikan pelatihan pada **2 epoch** (`238 steps`), menghasilkan `min_val_loss = 0,5506` tanpa _overfitting_ |
+| **Deployment** | `ConnectionError` saat menekan tombol **Terjemahkan** di Streamlit | Layanan background Ollama belum aktif pada `localhost:11434` | Jalankan aplikasi Ollama atau perintah `ollama serve` sebelum menjalankan `streamlit run app.py` |
+| **Deployment** | `HTTPError` / model `slang-to-baku` tidak ditemukan | Model belum didaftarkan ke Ollama lokal dari `Modelfile` | Jalankan `ollama pull hf.co/Nastraa/qwen2.5-1.5b-slang-baku-gguf:Q4_K_M` lalu `ollama create slang-to-baku -f Modelfile` |
+| **Deployment** | Output model melenceng atau terlalu kreatif saat inferensi lokal | Perbedaan `SYSTEM` prompt atau nilai `temperature` tinggi | Pastikan `deployment/Modelfile` menggunakan `SYSTEM` prompt dan `PARAMETER temperature 0.1` yang identik dengan saat _training_ |
 
 ## 7. Kesimpulan & Pengembangan Selanjutnya
 

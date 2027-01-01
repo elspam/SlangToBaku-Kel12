@@ -72,7 +72,7 @@ Pastikan [Ollama](https://ollama.com/) dan Python sudah terpasang di perangkat l
 
 1. _Clone_ repositori:
    ```bash
-   git clone [https://github.com/elspam/SlangToBaku-Kel12.git](https://github.com/elspam/SlangToBaku-Kel12.git)
+   git clone https://github.com/elspam/SlangToBaku-Kel12.git
    cd SlangToBaku-Kel12
    ```
 2. Unduh model GGUF dari Hugging Face melalui Ollama:
@@ -121,9 +121,9 @@ Pastikan [Ollama](https://ollama.com/) dan Python sudah terpasang di perangkat l
 
 ## Pembagian Tim (Kelompok 12)
 
-| Peran                                   | Nama                 | NIM         | Fokus & Deliverable Utama                                                                                           |
-| :-------------------------------------- | :------------------- | :---------- | :------------------------------------------------------------------------------------------------------------------ |
-| **Data Engineer & Prep Specialist**     | `[Isi Nama]`         | `[Isi NIM]` | `01_data_preparation.ipynb`, `data/processed/*.jsonl`                                                               |
-| **ML / Fine-Tuning Engineer**           | Luhung Setyo Pambudi | `[Isi NIM]` | `02_finetuning_qlora.ipynb`, `results/training_logs/`, ekspor GGUF ke Hugging Face                                  |
-| **Deployment & Integration Specialist** | `[Isi Nama]`         | `[Isi NIM]` | `deployment/Modelfile`, `deployment/app.py`, `deployment/requirements.txt`, screenshot CLI/UI                       |
-| **Technical Writer & QA Engineer**      | `[Isi Nama]`         | `[Isi NIM]` | `03_evaluation.ipynb`, `results/evaluation_comparison.csv`, `docs/assets/`, `docs/laporan_tutorial.md`, `README.md` |
+| Peran                                   | Nama                             | NIM          | Fokus & Deliverable Utama                                                                                           |
+| :-------------------------------------- | :------------------------------- | :----------- | :------------------------------------------------------------------------------------------------------------------ |
+| **Data Engineer & Prep Specialist**     | Nurendra Bagaskara               | 103012300108 | `01_data_preparation.ipynb`, `data/processed/*.jsonl`                                                               |
+| **ML / Fine-Tuning Engineer**           | Luhung Setyo Pambudi             | 103012330045 | `02_finetuning_qlora.ipynb`, `results/training_logs/`, ekspor GGUF ke Hugging Face                                  |
+| **Deployment & Integration Specialist** | Bimantara Ardi Winata            | 103012300282 | `deployment/Modelfile`, `deployment/app.py`, `deployment/requirements.txt`, screenshot CLI/UI                       |
+| **Technical Writer & QA Engineer**      | Ajenk Aurellia Kriswantoro Putri | 103012300003 | `03_evaluation.ipynb`, `results/evaluation_comparison.csv`, `docs/assets/`, `docs/laporan_tutorial.md`, `README.md` |
